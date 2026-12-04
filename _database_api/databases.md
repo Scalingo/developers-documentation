@@ -292,8 +292,8 @@ Headers:
 
 `GET https://$DB_API_URL/api/databases/[:db_id]/pitr/recovery_window`
 
-Fetch the recovery window for a given database, to then use the restore endpoint. This is currently only
-available for PostgreSQL databases.
+Fetch the recovery window for a given database, to then use the restore endpoint. This is available for PostgreSQL databases and
+MySQL databases on Dedicated Resources.
 
 ||| col |||
 
@@ -324,8 +324,8 @@ Returns 200 OK
 
 `POST https://$DB_API_URL/api/databases/[:db_id]/pitr/restore`
 
-Restore the database data at a specific point in time. This is currently only
-available for PostgreSQL databases.
+Restore the database data at a specific point in time. This is available for PostgreSQL databases and
+MySQL databases on Dedicated Resources.
 
 ||| col |||
 
