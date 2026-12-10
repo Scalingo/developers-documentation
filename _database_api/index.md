@@ -62,8 +62,8 @@ The ID to use correspond to the addon's `id` field.
 
 --- row ---
 
-The API sends and receives JSON, XML is not accepted, please ensure JSON is used. All the
-returned object are `object`, there is never an `array` as root element.
+The API sends and receives JSON. XML is not accepted. Most responses are JSON
+objects, but some metrics endpoints return a top-level array of data points.
 
 Resources are rooted, it means that they have a parent key corresponding to its name. This
 key may be plural if a collection of items is returned.

@@ -11,18 +11,45 @@ layout: default
 
 `GET https://$DB_API_URL/api/databases/[:database_id]/metrics`
 
+Get a snapshot of database and instance metrics. For historical disk usage or
+disk I/O, use the [instance metrics endpoint](#get-instance-metrics).
+
 ### Database Metrics
 
 {:.table}
-| field            | type                           | description                  |
-| --               | --                             | --                           |
-| cpu_usage        | Percentage (0-100)             | CPU usage of the database    |
-| real_disk_size   | Bytes                          | Size of the database on disk |
-| memory           | See Memory Metrics             | Memory usage of the database |
-| database_stats   | See Database Stats             | Database specific metrics    |
-| instance_metrics | map[instanceID]InstanceMetrics | Instance specific metrics    |
+| field             | type                                      | description                         |
+| --                | --                                        | --                                  |
+| `cpu_usage`       | Percentage (0-100)                        | CPU usage of the database           |
+| `database_size`   | Bytes                                     | Database size, when available       |
+| `real_disk_size`  | Bytes                                     | Size of the database on disk        |
+| `memory`          | See Database Memory Metrics               | Memory usage of the database        |
+| `database_stats`  | See Database Stats                        | Database engine-specific metrics    |
+| `instances_metrics` | Object keyed by instance ID             | Metrics for each instance           |
 
-### Memory Metrics
+### Database Memory Metrics
+
+{:.table}
+| field          | type  | description                   |
+| --             | --    | --                            |
+| `memory`       | Bytes | RAM used                      |
+| `memory_max`   | Bytes | Highest RAM usage recorded    |
+| `memory_limit` | Bytes | RAM limit                     |
+| `swap`         | Bytes | Swap used                     |
+| `swap_max`     | Bytes | Highest swap usage recorded   |
+| `swap_limit`   | Bytes | Swap limit                    |
+
+### Instance Snapshot Metrics
+
+{:.table}
+| field                   | type                        | description                             |
+| --                      | --                          | --                                      |
+| `instance_id`           | String                      | ID of the instance                      |
+| `instance_address`      | String                      | Hostname and port of the instance       |
+| `real_disk_size`        | Bytes                       | Size of the instance on disk            |
+| `cpu.usage_in_percents` | Percentage (0-100)          | CPU usage of the instance               |
+| `memory`                | See Instance Memory Metrics | Memory usage of the instance            |
+
+### Instance Memory Metrics
 
 {:.table}
 | field            | type  | description                   |
@@ -33,16 +60,6 @@ layout: default
 | swap_limit       | Bytes | Max SWAP allocated            |
 | max_memory_usage | Bytes | highest memory usage recorded |
 | max_swap_usage   | Bytes | highest swap usage recorded   |
-
-### Instances Metrics
-
-{:.table}
-| field            | type               | description                   |
-| --               | --                 | --                            |
-| instance_id      | String             | ID of the current instance    |
-| instance_address | String             | FQDN of the current instance  |
-| real_disk_size   | Bytes              | Size of the instance on disk  |
-| memory           | See Memory Metrics | Memory usage of this instance |
 
 ### Database Stats
 
@@ -96,9 +113,9 @@ The database stats are database dependent
 Example request
 
 ```sh
-curl -H "Accent: application/json" \
+curl -H "Accept: application/json" \
   -H "Authorization: Bearer $DB_BEARER_TOKEN" \
-  -X GET https://$DB_API_URL/api/my-awesome-db-1234/metrics
+  "https://$DB_API_URL/api/databases/my-awesome-db-1234/metrics"
 ```
 
 Returns 200 OK
@@ -117,6 +134,7 @@ Returns 200 OK
   "database_stats": {
     "data_size": 11044896
   },
+  "database_size": 11044896,
   "real_disk_size": 37825858,
   "instances_metrics": {
     "9f20c633-3507-4585-8cd0-f9ada91165c0": {
@@ -141,6 +159,99 @@ Returns 200 OK
 
 --- row ---
 
+## Get Historical Database Metrics
+
+`GET https://$DB_API_URL/api/databases/[:database_id]/metrics/[:type]`
+
+Get a database-wide time series for `cpu`, `memory`, or `swap`. Use the optional
+`since` query parameter to set the lookback in hours (default: `3`).
+The response is an array of points with an ISO 8601 `time` and a `value`.
+CPU values are percentages; memory and swap values are in bytes.
+
+||| col |||
+
+Example request
+
+```sh
+curl -H "Accept: application/json" \
+  -H "Authorization: Bearer $DB_BEARER_TOKEN" \
+  "https://$DB_API_URL/api/databases/my-awesome-db-1234/metrics/cpu?since=6"
+```
+
+Returns 200 OK
+
+```json
+[
+  {
+    "time": "2024-01-01T00:00:00Z",
+    "value": 12.5
+  }
+]
+```
+
+--- row ---
+
+## Get Instance Metrics
+
+`GET https://$DB_API_URL/api/databases/[:database_id]/instances/[:instance_id]/metrics/[:type]`
+
+Use the `id` from the `instances` list in the
+[database details response](/databases/databases#retrieve-database-information).
+
+{:.table}
+| Query parameter | Type    | Description                                     |
+| --              | --      | --                                              |
+| `since`         | Integer | Lookback in hours (default: `3`).               |
+| `last`          | Boolean | Request only the latest point with `last=true` (default: `false`). |
+
+{:.table}
+| Type     | Response                                                                 |
+| --       | --                                                                       |
+| `cpu`    | Array of `time` and `value` points. Values are percentages.               |
+| `memory` | Array of `time` and `value` points. Values are in bytes.                   |
+| `swap`   | Array of `time` and `value` points. Values are in bytes.                   |
+| `disk`   | Object with a `disk_metrics` array. Each point has `time`, `disk_used`, and `disk_total`. Disk sizes are in bytes. |
+| `diskio` | Object with a `diskio_metrics` array. Each point has `time` and the read and write rates described below. |
+
+Each `time` is an ISO 8601 timestamp. If instance-level CPU, memory, or swap
+metrics are not found, the API falls back to the database-wide series rather
+than returning instance data.
+
+For `diskio`, `diskio_reads` and `diskio_writes` are measured in operations per
+second. `diskio_read_bytes` and `diskio_write_bytes` are measured in bytes per
+second.
+
+Requests for `disk` or `diskio` return `200 OK` with `{}` when the instance has
+no volume. The API returns `404` when it cannot find the instance, its volume, or
+the requested volume metrics, and `422` for an unsupported metric type.
+
+||| col |||
+
+Example request for disk I/O
+
+```sh
+curl -H "Accept: application/json" \
+  -H "Authorization: Bearer $DB_BEARER_TOKEN" \
+  "https://$DB_API_URL/api/databases/my-awesome-db-1234/instances/9f20c633-3507-4585-8cd0-f9ada91165c0/metrics/diskio?since=6"
+```
+
+Returns 200 OK
+
+```json
+{
+  "diskio_metrics": [
+    {
+      "time": "2024-01-01T00:00:00Z",
+      "diskio_reads": 10.5,
+      "diskio_writes": 20,
+      "diskio_read_bytes": 4096,
+      "diskio_write_bytes": 8192.5
+    }
+  ]
+}
+```
+
+--- row ---
 
 ## Database Health
 
