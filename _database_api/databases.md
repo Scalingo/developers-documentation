@@ -362,7 +362,7 @@ Returns 201 Created
 `POST https://$DB_API_URL/api/databases/[:db_id]/reset_default_password`
 
 Rotate the default user's password. You need permission to update the add-on.
-The database must be running and use PostgreSQL, MySQL, MongoDB, InfluxDB, Redis or Valkey.
+The database must be running. Supported engines are PostgreSQL, MySQL, MongoDB, InfluxDB, Redis, Valkey, Elasticsearch and OpenSearch.
 Redis and Valkey restart during the reset. A stopped or unsupported database returns HTTP 422.
 
 The response contains the operation, not the new password. Track its progress with
