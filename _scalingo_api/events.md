@@ -917,6 +917,13 @@ Example object:
 _When:_ Each time a variable is added to the application
 `type=new_variable`
 
+**Variable value retention:** For `new_variable`, `edit_variable`, `edit_variables`,
+and `delete_variable` events, Scalingo retains variable values for 24 hours after
+the event is created. During that time, you can use the recorded values to undo
+an accidental change, for example by restoring a previous value or recreating a
+deleted variable. After 24 hours, Scalingo deletes the values from the event.
+The event and variable names remain in the activity history.
+
 {:.table}
 | field     | type   | description                        |
 | --------- | ------ | ---------------------------------- |
