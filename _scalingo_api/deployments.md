@@ -232,16 +232,19 @@ Returns 200 OK
 
 `POST https://$SCALINGO_API_URL/v1/apps/[:app]/deployments`
 
-With this helper, you'll be able to trigger a deployment from your application
-without doing it by a `git push`. You just need to provide a link to an archive containing the sources. The archive must follow some format:
+Use this endpoint to deploy an archive without running `git push`. The archive must follow this format:
 
 * tar archive compressed with gzip
 * the tar archive MUST contain a single folder at the root. This folder contains the sources of your application.
 
-> The `git_ref` is optional. You can use this attribute to provide any string identifying your archive.
+> `git_ref` is optional. It can contain up to 128 characters and must start with an alphanumeric character or underscore. The remaining characters can also include periods and hyphens.
 
-The [Sources](/sources) endpoints have been creating in order to let you upload the code
-temporarily at some place and get a `source_url` for your code.
+Pass exactly one of these attributes:
+
+* `source_id`: The UUID returned by [Sources](/sources). Upload the archive and request the deployment before `expired_at`, using the same authenticated account that created the source. An unknown source or one owned by another user returns `404 Not Found`. An expired source returns `410 Gone`; create a new source and upload the archive again.
+* `source_url`: The HTTP(S) URL of an already-hosted archive.
+
+Providing both attributes returns `400 Bad Request`.
 
 ### Attributes
 
@@ -249,7 +252,7 @@ temporarily at some place and get a `source_url` for your code.
 {
   "deployment": {
     "git_ref": "Reference in git to deploy",
-    "source_url": "Archive with the source"
+    "source_id": "123e4567-e89b-12d3-a456-426655440000"
   }
 }
 ```
@@ -265,12 +268,12 @@ curl -H "Accept: application/json" -H "Content-Type: application/json" \
      '{
        "deployment": {
          "git_ref": "v0.0.2",
-         "source_url": "https://github.com/Scalingo/sample-go-martini/archive/master.tar.gz"
+         "source_id": "123e4567-e89b-12d3-a456-426655440000"
        }
      }'
 ```
 
-Returns 200 OK
+Returns 201 Created
 
 ```json
 {
