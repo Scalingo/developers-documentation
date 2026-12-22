@@ -126,7 +126,11 @@ You can create an API token from your Profile page on the dashboard:
 
 ## Create your API token with the authentication API
 
-Otherwise you can create an API token with the authentication API directly:
+Otherwise you can create an API token with the authentication API directly.
+This request must be authenticated with your username and password (and the
+`X-Authorization-OTP` header if 2FA is enabled): a Bearer Token exchanged from
+an API token cannot create tokens. You can also limit the lifetime of the token,
+see the [token page](/tokens.html#create-a-token).
 
 --- row ---
 
@@ -135,6 +139,8 @@ Otherwise you can create an API token with the authentication API directly:
 Parameters:
 
 * `token.name`: Name of this token
+* `token.expires_in` (optional): Lifetime of this token, one of `1h`, `1d`,
+  `7d`, `30d` or `365d`. The token never expires when omitted.
 
 ||| col |||
 
@@ -142,11 +148,12 @@ Example request:
 
 ```sh
 curl -H "Accept: application/json" -H "Content-Type: application/json" \
- -u "<your username>:<your password>"
+ -u "<your username>:<your password>" \
  -X POST https://auth.scalingo.com/v1/tokens -d \
  '{
    "token": {
-     "name": "Test Token"
+     "name": "Test Token",
+     "expires_in": "30d"
    }
  }'
 ```
@@ -161,6 +168,7 @@ Returns 201 Created
     "created_at": "2018-03-28T19:56:09.433Z",
     "last_used_at": null,
     "issued_at": "2018-03-28T19:56:09.422Z",
+    "expires_at": "2018-04-27T19:56:09.422Z",
     "token": "tk-us-BQ3LRmLGc35pMjdgwjX6kI1IWh7MAYk2uqquYwLDxCd4fhSm"
   }
 }
@@ -173,7 +181,8 @@ Returns 201 Created
 Scalingo's API only accept Bearer Tokens so you'll need to exchange your token
 for a Bearer Token.
 
-Bearer tokens are only valid for an hour.
+Bearer tokens are only valid for an hour, or until the API token expires if it
+expires sooner.
 
 The token exchange is done by the authentication API:
 
@@ -205,8 +214,8 @@ Returns 200 OK
 
 ## Make an authenticated request
 
-HTTP requests have to be authenticated with HTTP basic authentication, with the
-authentication token as password, the username can be empty.
+HTTP requests have to be authenticated with the Bearer Token in the
+`Authorization` header.
 
 ||| col |||
 
