@@ -19,8 +19,8 @@ or revoked, it can no longer be exchanged.
 Creating and rotating tokens require a session authenticated with your
 username and password, an SSH key (through the CLI), or the dashboard. A Bearer
 Token obtained by exchanging an API token cannot create or rotate tokens:
-the request is refused with `403 Forbidden`. It can only revoke or delete the
-API token it was exchanged from, for example to log out.
+the request is refused with `403 Forbidden`. It can only revoke
+the API token it was exchanged from, for example to log out.
 
 ||| col |||
 
@@ -254,6 +254,8 @@ When authenticated with a Bearer Token exchanged from an API token, only that
 API token can be revoked: revoking any other token is refused with
 `403 Forbidden` (see [restrictions](#required-authentication)).
 
+`DELETE /v1/tokens/[:token_id]` is a deprecated alias of this endpoint.
+
 --- row ---
 
 `PATCH https://auth.scalingo.com/v1/tokens/[:token_id]/revoke`
@@ -266,32 +268,6 @@ Example request
 curl -H "Accept: application/json" -H "Content-Type: application/json" \
   -H "Authorization: Bearer $BEARER_TOKEN" \
   -X PATCH https://auth.scalingo.com/v1/tokens/7212518c-7eb3-47fd-a6da-a627d767d7eb/revoke
-```
-
-Returns 204 No Content
-
---- row ---
-
-## Delete a Token
-
-Delete the mentioned token. Prefer [revoking a token](#revoke-a-token).
-
-The same rules as for revocation apply: when authenticated with a Bearer Token
-exchanged from an API token, only that API token can be deleted. Deleting a
-revoked or expired token returns `404 Not Found`.
-
---- row ---
-
-`DELETE https://auth.scalingo.com/v1/tokens/[:token_id]`
-
-||| col |||
-
-Example request
-
-```sh
-curl -H "Accept: application/json" -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $BEARER_TOKEN" \
-  -X DELETE https://auth.scalingo.com/v1/tokens/7212518c-7eb3-47fd-a6da-a627d767d7eb
 ```
 
 Returns 204 No Content
