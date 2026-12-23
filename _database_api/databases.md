@@ -355,6 +355,51 @@ Returns 201 Created
 
 --- row ---
 
+## Reset the Default Password
+
+--- row ---
+
+`POST https://$DB_API_URL/api/databases/[:db_id]/reset_default_password`
+
+Rotate the default database password. You need permission to update the add-on.
+
+The database must be running.
+Redis and Valkey restart during the reset. A stopped or unsupported database returns HTTP 422.
+
+The response contains the operation, not the new password. Track its progress with
+`GET /api/databases/[:db_id]/operations/[:operation_id]`.
+
+Once the operation succeeds, the new password is available in the updated database
+connection string. See [Accessing your database](https://doc.scalingo.com/platform/databases/access)
+for more information.
+
+||| col |||
+
+Example request
+
+```shell
+curl -H "Authorization: Bearer $DB_BEARER_TOKEN" \
+  -X POST https://$DB_API_URL/api/databases/my-db-123/reset_default_password
+```
+
+Returns 202 Accepted
+
+```json
+{
+  "operation": {
+    "id": "op-123",
+    "database_id": "my-db-123",
+    "type": "reset_default_password",
+    "status": "pending",
+    "created_at": "2026-12-21T09:00:00Z",
+    "finished_at": null,
+    "error": null
+  }
+}
+```
+
+--- row ---
+
 ## Enable Feature
 
 --- row ---
