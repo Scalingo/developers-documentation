@@ -2613,6 +2613,44 @@ Example object:
 
 --- row ---
 
+* **Default database password reset**
+
+_When:_ The default database password has been reset and the application's environment variables have been updated. The event does not contain the old or new password.
+`type=database_default_password_reset`
+
+{:.table}
+| field       | type   | description                  |
+| ------------| ------ | -----------------------------|
+| addon_id    | string | ID of the database add-on    |
+| addon_name  | string | Name of the database add-on  |
+| database_id | string | ID of the affected database  |
+
+||| col |||
+
+Example object:
+
+```json
+{
+  "id": "650312574002c001afcdf989",
+  "created_at": "2026-12-21T15:05:24.000Z",
+  "type": "database_default_password_reset",
+  "app_id": "649e9d0389bca600016ea61b",
+  "app_name": "sample-go-martini",
+  "user": {
+    "username": "johndoe",
+    "email": "john@example.com",
+    "id": "us-0e6d8e46-5cd0-42a4-acba-372b2be605ac"
+  },
+  "type_data": {
+    "addon_id": "ad-9a9ba690-32ba-4789-9830-60b1adbb32d7",
+    "addon_name": "PostgreSQL",
+    "database_id": "650312574002c001afcdf987"
+  }
+}
+```
+
+--- row ---
+
 * **Migration from Redis to Valkey completed**
 
 _When:_ A Redis to Valkey migration has been completed
