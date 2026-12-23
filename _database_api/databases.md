@@ -369,8 +369,9 @@ Redis and Valkey restart during the reset. A stopped or unsupported database ret
 The response contains the operation, not the new password. Track its progress with
 `GET /api/databases/[:db_id]/operations/[:operation_id]`.
 
-Once the operation succeeds, open the database dashboard and go to
-**Overview → Connect → Connection string** to view the new password.
+Once the operation succeeds, the new password is available in the updated database
+connection string. See [Accessing your database](https://doc.scalingo.com/platform/databases/access)
+for more information.
 
 ||| col |||
 
