@@ -7,18 +7,20 @@ layout: default
 
 --- row ---
 
-Sources are used to provide temporary upload and download locations for tarballs. A deployment
-can be created with the download location as a source for the code of the application.
+Sources let you upload a tarball for an application deployment. After uploading the archive,
+use its source ID to [create a deployment](/deployments#trigger-manually-a-deployment-from-an-archive).
 
 --- row ---
 
 **Source attributes**
 
 {:.table}
-| field          | type   | description                                        |
-| -------------- | ------ | -------------------------------------------------- |
-| upload_url     | string | pre-authenticated URL to upload a source archive   |
-| download_url   | string | pre-authenticated URL to download a source archive |
+| field        | type   | description                                      |
+| ------------ | ------ | ------------------------------------------------ |
+| id           | string | UUID to pass as `deployment.source_id`           |
+| upload_url   | string | Pre-authenticated URL to upload a source archive |
+| expired_at   | string | Source expiration timestamp in ISO 8601 format   |
+| download_url | string | Deprecated download URL. Still returned for backward compatibility until a future release. |
 
 ||| col |||
 
@@ -26,8 +28,10 @@ Example object:
 
 ```json
 {
-  "upload_url": "https://$SCALINGO_API_URL/v1/sources/123e4567-e89b-12d3-a456-426655440000?token=dc958153c3cd32659ffad5deeda9405d",
-  "download_url": "https://$SCALINGO_API_URL/v1/sources/123e4567-e89b-12d3-a456-426655440000?token=9df650a60014571abff0ee4e2d06a8fc"
+  "id": "123e4567-e89b-12d3-a456-426655440000",
+  "upload_url": "https://objects.example.com/sources/12/123e4567-e89b-12d3-a456-426655440000?X-Amz-Signature=example",
+  "expired_at": "2026-12-23T13:00:00Z",
+  "download_url": "https://objects.example.com/sources/12/123e4567-e89b-12d3-a456-426655440000?X-Amz-Signature=download-example"
 }
 ```
 
@@ -39,20 +43,24 @@ Example object:
 
 `POST https://$SCALINGO_API_URL/v1/sources`
 
-The generated URLs have a short lifetime and are designed to be used quickly (10 minutes). All the uploaded files are automatically
-deleted from our storage backend after the links have expired.
+By default, each user can create 10 sources per region in a rolling one-hour window. The API returns
+`429 Too Many Requests` when you reach your limit. [Contact Scalingo support](mailto:support@scalingo.com)
+if you need a higher limit.
+
+The `upload_url` is valid for one hour. The `expired_at` timestamp indicates when the source's upload window ends.
+Use the full URL from the API response, including its query string.
 
 The `upload_url` is designed to be used in a `PUT` HTTP Request:
 
-```
-curl -L -H "Content-Type: application/x-gzip" -X PUT --upload-file ./archive.tar.gz 'https://$SCALINGO_API_URL/v1/sources/123e4567-e89b-12d3-a456-426655440000?token=dc958153c3cd32659ffad5deeda9405d'
+```shell
+curl --fail -H "Content-Type: application/x-gzip" -X PUT --upload-file ./archive.tar.gz "$UPLOAD_URL"
 ```
 
-The `download_url` is designed to be used in a `GET` HTTP Request:
-
-```
-curl -L -X GET -o archive.tar.gz 'https://$SCALINGO_API_URL/v1/sources/123e4567-e89b-12d3-a456-426655440000?token=9df650a60014571abff0ee4e2d06a8fc'
-```
+After uploading, send `source.id` as `deployment.source_id` before `expired_at`, using the same
+authenticated account that created the source. Do not send `source_url` in the same request.
+Use `source.id` instead of `download_url` in new integrations. The API still returns `download_url`
+for compatibility with older clients until the new Scalingo CLI is published. A separate rollout
+change will then remove the field.
 
 ||| col |||
 
@@ -69,8 +77,10 @@ Returns 201 Created
 ```json
 {
   "source": {
-    "upload_url": "https://$SCALINGO_API_URL/v1/sources/123e4567-e89b-12d3-a456-426655440000?token=dc958153c3cd32659ffad5deeda9405d",
-    "download_url": "https://$SCALINGO_API_URL/v1/sources/123e4567-e89b-12d3-a456-426655440000?token=9df650a60014571abff0ee4e2d06a8fc"
+    "id": "123e4567-e89b-12d3-a456-426655440000",
+    "upload_url": "https://objects.example.com/sources/12/123e4567-e89b-12d3-a456-426655440000?X-Amz-Signature=example",
+    "expired_at": "2026-12-23T13:00:00Z",
+    "download_url": "https://objects.example.com/sources/12/123e4567-e89b-12d3-a456-426655440000?X-Amz-Signature=download-example"
   }
 }
 ```
