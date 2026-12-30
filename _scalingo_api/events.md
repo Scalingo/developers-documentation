@@ -2623,7 +2623,7 @@ _When:_ The default database password has been reset and the application's envir
 | ------------| ------ | -----------------------------|
 | addon_id    | string | ID of the database add-on    |
 | addon_name  | string | Name of the database add-on  |
-| database_id | string | ID of the affected database  |
+| resource_id | string | Resource ID of the database  |
 
 ||| col |||
 
@@ -2644,7 +2644,7 @@ Example object:
   "type_data": {
     "addon_id": "ad-9a9ba690-32ba-4789-9830-60b1adbb32d7",
     "addon_name": "PostgreSQL",
-    "database_id": "650312574002c001afcdf987"
+    "resource_id": "sample_go_martini_8664"
   }
 }
 ```
