@@ -2170,6 +2170,50 @@ Example object:
 
 --- row ---
 
+* **Database Backup Download Link Issued**
+
+_When:_ A [download link is issued](/databases/backups#get-a-backup-download-link) for a database backup
+`type=database_backup_download_link_issued`
+
+{:.table}
+| field       | type   | description                           |
+| ----------- | ------ | ------------------------------------- |
+| addon_name  | string | The related addon name                |
+| resource_id | string | The related addon resource ID         |
+| addon_uuid  | string | The related addon UUID                |
+| backup_id   | string | The ID of the backup                  |
+| remote_ip   | string | The request's IP address, if available |
+
+The app Events API omits `remote_ip` for limited collaborators.
+
+||| col |||
+
+Example object:
+
+```json
+{
+  "id": "6920261bd488619977f4bb00",
+  "created_at": "2025-11-21T08:43:07.000Z",
+  "type": "database_backup_download_link_issued",
+  "app_id": "649e9d0389bca600016ea61b",
+  "app_name": "sample-go-martini",
+  "user": {
+    "username": "johndoe",
+    "email": "john@example.com",
+    "id": "us-0e6d8e46-5cd0-42a4-acba-372b2be605ac"
+  },
+  "type_data": {
+    "addon_name": "PostgreSQL",
+    "resource_id": "sample-go-martini-6184",
+    "addon_uuid": "ad-75364c08-2e76-4018-8db4-d7ebbd7537c8",
+    "backup_id": "692025a88e61d0039cf25ea3",
+    "remote_ip": "192.0.2.42"
+  }
+}
+```
+
+--- row ---
+
 * **Database Continuous Backup Healthy**
 
 _When:_ Point-in-time recovery is available and restore points are up to date
